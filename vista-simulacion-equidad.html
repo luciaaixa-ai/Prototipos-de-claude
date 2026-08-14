@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simular ajuste de equidad · Vista formulario — Buk DS</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@200;300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:'Nunito Sans',sans-serif; background:#FAFCFD; color:#242527; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  [hidden] { display:none !important; }
+
+  /* ══ SIDEBAR (ui-sidebar.md) ══════════════════════════════ */
+  .sb-wrap { position:fixed; top:60px; left:0; bottom:0; z-index:810; display:flex; }
+  .sb-rail { background:#223A92; width:56px; display:flex; flex-direction:column; flex-shrink:0; overflow-y:auto; scrollbar-width:none; }
+  .sb-rail nav { padding:8px 0; display:flex; flex-direction:column; }
+  .sb-rail-link { height:41px; width:48px; border-radius:6px 0 0 6px; display:flex; align-items:center; justify-content:center; margin:0 0 4px 8px; color:#FAFBFD; border-right:3px solid transparent; text-decoration:none; cursor:pointer; }
+  .sb-rail-link.active { background:#172A7A; border-right-color:#F0F1F3; color:#F0F1F3; }
+  .sb-panel { background:#2F4DAA; width:236px; display:flex; flex-direction:column; }
+  .sb-logo { min-height:90px; display:flex; align-items:center; justify-content:center; border-bottom:1px solid rgba(217,226,249,0.19); padding:0 24px; }
+  .sb-nav { flex:1; overflow-y:auto; padding:8px; scrollbar-width:none; }
+  .sb-section-title { padding:8px 12px; font-size:14px; font-weight:700; color:#FAFBFD; line-height:16px; }
+  .sb-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:6px; color:#FAFBFD; cursor:pointer; text-decoration:none; font-size:14px; margin-bottom:2px; }
+  .sb-item:hover, .sb-subitem:hover { background:#2A469D; }   /* primary-600 — hover de ítems */
+  .sb-item.has-sub { justify-content:space-between; }
+  .sb-item-label { display:flex; align-items:center; gap:10px; }
+  .sb-caret { font-size:16px; opacity:0.5; }
+  .sb-caret.open { opacity:1; color:#F0F1F3; }
+  .sb-subitem { display:flex; align-items:center; padding:7px 12px 7px 44px; border-radius:6px; color:#FAFBFD; text-decoration:none; font-size:14px; cursor:pointer; margin-bottom:1px; }
+  .sb-subitem.active { background:#172A7A; color:#F0F1F3; font-weight:500; }
+
+  .content-wrapper { margin-left:292px; margin-top:60px; }
+
+  /* ══ INDEX (ui-main-index.md) ═════════════════════════════ */
+  .fiji-index { background:#FAFCFD; }
+  .content { margin:0 16px 36px 16px; }
+  .fiji-main-header { position:sticky; top:0; z-index:6; background:#FAFCFD; }
+  .fiji-main-header__inner { display:flex; align-items:center; gap:8px; padding:8px 0; }
+  .fiji-main-header__title { font-size:22px; font-weight:600; color:#091351; margin:0; line-height:28px; }
+  .fiji-nav-tabs { display:flex; align-items:stretch; list-style:none; margin:0; padding:0; position:relative; height:40px; }
+  .fiji-nav-tabs::after { content:''; position:absolute; bottom:0; left:0; right:0; height:1px; background:#C1C2C4; z-index:0; }
+  .fiji-nav-tabs > li { display:flex; }
+  .fiji-nav-tab { position:relative; z-index:1; display:flex; align-items:center; padding:0 12px; font-size:18px; font-weight:400; color:#656668; cursor:pointer; text-decoration:none; white-space:nowrap; }
+  .fiji-nav-tab.active { background:#FAFCFD; border-left:1px solid #C1C2C4; border-right:1px solid #C1C2C4; border-top:1px solid #C1C2C4; border-radius:8px 8px 0 0; font-weight:700; color:#2F4DAA; padding:0 16px; }
+  .fiji-subtabs { display:flex; list-style:none; margin:0; padding:8px 0 0 15px; height:47px; background:#FAFCFD; }
+  .fiji-subtab { display:flex; align-items:center; padding:0 16px; height:39px; font-size:16px; font-weight:400; color:#656668; cursor:pointer; border-bottom:3px solid transparent; text-decoration:none; white-space:nowrap; }
+  .fiji-subtab.active { font-weight:700; color:#2F4DAA; border-bottom:3px solid #2F4DAA; }
+
+  .organism-card-metric { display:flex; gap:16px; margin:16px 0 12px; }
+  .molecule-card-metric { flex:1; background:#FAFCFD; border:1px solid #E4E5E7; border-radius:8px; padding:16px; display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .card-metric__name { font-size:14px; color:#242527; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:4px; }
+  .card-metric__name .material-symbols-outlined { font-size:16px; color:#797A7C; flex-shrink:0; cursor:default; }
+  .card-metric__value-container { height:24px; display:flex; align-items:baseline; gap:4px; }
+  .card-metric__value { font-size:18px; font-weight:700; color:#242527; line-height:24px; }
+  .card-metric__unit { font-size:14px; color:#797A7C; line-height:24px; }
+
+  .fiji-top-menu { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  .fiji-filter-zone { display:flex; align-items:center; gap:8px; flex:1; }
+  .items-per-page-label { font-size:14px; color:#797A7C; white-space:nowrap; display:flex; align-items:center; gap:4px; }
+  .items-per-page-label select { font-size:14px; color:#242527; border:1px solid #E4E5E7; border-radius:4px; padding:2px 4px; cursor:pointer; font-family:'Nunito Sans',sans-serif; }
+  .fiji-top-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
+  .btn-icon-fiji { display:inline-flex; align-items:center; justify-content:center; height:34px; width:34px; background:transparent; color:#242527; border:1px solid #242527; border-radius:100px; cursor:pointer; }
+
+  .table-responsive { border:1px solid #E4E5E7; border-radius:8px; overflow-x:auto; }
+  .fiji-table { width:100%; min-width:max-content; background:#FFFFFF; border-collapse:separate; border-spacing:0; font-size:14px; color:#242527; }
+  .fiji-table thead tr.th-labels th { padding:10px 12px 4px; font-size:12px; font-weight:700; color:#212529; background:#FFFFFF; text-align:left; white-space:nowrap; position:sticky; top:0; z-index:6; }
+  .fiji-table thead tr.th-filters th { padding:0 12px 8px; background:#FFFFFF; position:sticky; top:37px; z-index:6; border-bottom:1px solid #E4E5E7; }
+  .th-label { display:flex; align-items:center; gap:4px; }
+  .th-input, .th-select { height:28px; width:100%; min-width:110px; font-size:12px; font-family:'Nunito Sans',sans-serif; color:#797A7C; border:1px solid #C1C2C4; border-radius:4px; padding:0 8px; background:#FFFFFF; outline:none; }
+  .th-empty { height:28px; display:block; }
+  .fiji-table tbody tr { height:46px; }
+  .fiji-table tbody td { padding:0 12px; border-top:1px solid #E4E5E7; vertical-align:middle; white-space:nowrap; }
+  .fiji-table tbody tr:hover td { background:#F6F7F9; }
+  .fiji-table th.col-actions, .fiji-table td.col-actions { position:sticky; right:0; background:#FFFFFF; text-align:right; padding-right:12px; width:1%; white-space:nowrap; }
+  .fiji-table.has-scroll-x th.col-actions, .fiji-table.has-scroll-x td.col-actions { box-shadow:-2px 0 4px 0 rgba(0,0,0,0.08); }
+  .fiji-table th.col-actions { z-index:6; }
+  .fiji-table thead th.col-actions .th-col-actions__inner { display:flex; justify-content:flex-end; align-items:center; }
+  .fiji-table tbody tr:hover td.col-actions { background:#F6F7F9; }
+  .td-action-btn { border:none; background:transparent; color:#2F4DAA; cursor:pointer; padding:4px; }
+  .td-action-btn:hover { color:#4765CB; }
+
+  .badge-chip { display:inline-flex; align-items:center; padding:2px 8px; border-radius:100px; font-size:12px; font-weight:600; }
+  .badge-success { background:#DDF7BF; color:#4CAA37; }
+  .badge-warning { background:#FDDD80; color:#A44401; }
+  .badge-primary { background:#D9E2F9; color:#2F4DAA; }
+  .badge-default { background:#F0F1F3; color:#242527; }
+  .badge-ficha { display:inline-flex; align-items:center; padding:1px 6px; border-radius:10px; font-size:11px; font-weight:700; background:#DDF7BF; color:#3A7A20; margin-left:4px; }
+
+  .fiji-paginator { margin-top:12px; }
+  ul.pagination { display:inline-flex; align-items:center; list-style:none; padding:0; margin:0; }
+  ul.pagination .page-item .page-link { display:inline-flex; align-items:center; justify-content:center; min-width:32px; height:32px; padding:0 6px; border:1px solid #2F4DAA; border-right:none; color:#2F4DAA; font-size:12px; text-decoration:none; cursor:pointer; background:#FFFFFF; }
+  ul.pagination .page-item:first-child .page-link { border-radius:4px 0 0 4px; }
+  ul.pagination .page-item:last-child .page-link { border-right:1px solid #2F4DAA; border-radius:0 4px 4px 0; }
+  ul.pagination .page-item.active .page-link { background:#2F4DAA; color:#FFFFFF; cursor:default; }
+  ul.pagination .page-item.disabled .page-link { border-color:#A3A4A5; color:#A3A4A5; cursor:default; }
+
+  /* ══ VISTA FULL-WIDTH (ui-show-stateless.md + ui-formulario.md) ══ */
+  .show-surface { background:#FAFCFD; min-height:100vh; }
+  .fiji-header-desktop { display:flex; align-items:flex-start; gap:8px; padding:24px 16px 8px 16px; }
+  .show-back-btn { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border:none; background:transparent; border-radius:100px; color:#091351; cursor:pointer; flex-shrink:0; margin-top:1px; }
+  .show-back-btn:hover { background:rgba(9,19,81,0.06); }
+  .show-title-block { display:flex; flex-direction:column; gap:4px; flex:1; min-width:0; }
+  .show-page-header__title { font-size:22px; font-weight:600; color:#091351; margin:0; line-height:1.3; }
+  .show-page-header__subtitle { font-size:14px; font-weight:400; color:#656668; margin:0; max-width:680px; }
+  .show-page-header { background:#FAFCFD; border-bottom:1px solid #E4E5E7; }
+  .show-content { margin:0 16px 36px 16px; padding-bottom:80px; }  /* espacio para el footer fijo */
+
+  /* Grid: 6 de 12 columnas, alineado a la izquierda */
+  .form-grid { display:grid; grid-template-columns:6fr 6fr; align-items:start; }
+  /* Sin fondo, sin borde, sin sombra — los campos van sobre la superficie */
+  .form-outer-box { margin-top:24px; }
+  .form-body { padding:0; }
+
+  .form-section + .form-section { border-top:1px solid #E4E5E7; padding-top:24px; margin-top:24px; }
+  .form-section__title { font-size:16px; font-weight:600; color:#091351; margin:0 0 4px; }
+  .form-section__subtitle { font-size:14px; font-weight:400; color:#797A7C; margin:0 0 20px; }
+
+  .form-bajada { font-size:14px; font-weight:400; color:#797A7C; margin:0 0 24px; }
+  .form-group { margin-bottom:16px; }
+  .form-label { display:block; font-size:14px; font-weight:400; color:#242527; margin-bottom:4px; }
+  /* Tooltip "?" en el label — Figma 18995:53: contenedor 16px, padding 2px,
+     glifo 12px, color Basic/900. Orden en el label: texto → "?" → "*" */
+  .form-label .tooltip-icon { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; padding:2px; font-size:12px; color:#242527; vertical-align:-3px; margin-left:4px; cursor:help; }
+  .form-input { width:100%; height:34px; border:1px solid #A3A4A5; border-radius:4px; padding:0 8px; font-size:14px; font-family:'Nunito Sans',sans-serif; color:#242527; background:#FAFBFD; outline:none; }
+  select.form-input { height:34px; cursor:pointer; }
+  .form-input:focus { border:1.5px solid #2F4DAA; }
+  .form-input--error { border-color:#DB4042; }
+  .form-helper { font-size:12px; font-weight:400; color:#797A7C; margin:4px 0 0; }
+  .form-helper--error { color:#DB4042; }
+  .form-alert { display:flex; align-items:flex-start; gap:12px; background:#FFE0CD; border-left:4px solid #DB4042; border-radius:4px; padding:12px 16px; margin-top:24px; }
+  .form-alert__icon { color:#DB4042; flex-shrink:0; }
+  .form-alert__text { font-size:14px; color:#242527; }
+
+  /* Footer fijo en la barra inferior del viewport */
+  .form-footer { position:fixed; left:292px; right:0; bottom:0; z-index:700; display:flex; align-items:center; justify-content:space-between; padding:16px 24px; border-top:1px solid #E4E5E7; background:#FAFCFD; }
+  .form-footer__right { display:flex; align-items:center; gap:8px; }
+
+  /* Radio Button Group (ds-components.md § Radio Button) */
+  .radio-group { display:flex; flex-direction:column; gap:16px; margin-top:8px; }
+  .radio-item { display:flex; align-items:flex-start; gap:8px; cursor:pointer; }
+  .radio-control { width:20px; height:20px; border-radius:50%; border:2px solid #B0B1B3; background:#fff; flex-shrink:0; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+  .radio-item input { position:absolute; opacity:0; width:0; height:0; }
+  .radio-item input:checked + .radio-control { border-color:#2F4DAA; background:#2F4DAA; }
+  .radio-item input:checked + .radio-control::after { content:''; width:10px; height:10px; border-radius:50%; background:#fff; }
+  .radio-text { font-size:14px; color:#242527; }
+  .radio-helper { display:block; font-size:12px; color:#797A7C; margin-top:2px; }
+  .radio-item input:disabled + .radio-control { border-color:#E4E5E7; background:#F0F1F3; cursor:not-allowed; }
+  .radio-item.disabled { cursor:not-allowed; }
+  .radio-item.disabled .radio-text { color:#A3A4A5; }
+
+  /* Botones (ds-components.md § Botones) */
+  /* Botones (ds-components.md § Botones): 34px · radius 100px · 16px/500 · padding 4px 12px */
+  .btn { display:inline-flex; align-items:center; justify-content:center; height:34px; padding:0 16px; border-radius:100px; font-family:'Nunito Sans',sans-serif; font-size:16px; font-weight:500; cursor:pointer; text-decoration:none; }
+  .btn-primary { background:#2F4DAA; color:#fafcfd; border:none; }
+  .btn-primary:hover { background:#4765CB; }
+  .btn-primary:active { background:#223A92; }
+  .btn-secondary { background:#fafcfd; color:#242527; border:1px solid #242527; }
+  .btn-secondary:hover { color:#4765CB; border-color:#4765CB; }
+  .btn-secondary:active { color:#223A92; border-color:#223A92; }
+  /* Focus: wrapper 2px solid #464748 con padding 2px — el inner queda como Default */
+  .btn:focus-visible, .btn-icon-fiji:focus-visible, .show-back-btn:focus-visible,
+  .td-action-btn:focus-visible, .summary-modal__close:focus-visible {
+    outline:2px solid #464748; outline-offset:2px;
+  }
+  .form-input:focus-visible, select.form-input:focus-visible { outline:none; }
+
+  /* ══ MODAL SUMMARY (ui-summary.md) ════════════════════════ */
+  .summary-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .summary-modal { background:#FFFFFF; border-radius:8px; box-shadow:0 7px 12px 6px rgba(0,0,0,0.15), 0 4px 5px 0 rgba(0,0,0,0.25); width:100%; max-width:640px; max-height:90vh; display:flex; flex-direction:column; }
+  .summary-modal__header { display:flex; align-items:center; justify-content:space-between; padding:16px 24px; border-bottom:1px solid #E4E5E7; flex-shrink:0; }
+  .summary-modal__title { font-size:16px; font-weight:600; color:#242527; margin:0; }
+  .summary-modal__close { width:32px; height:32px; border-radius:4px; border:none; background:transparent; color:#797A7C; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
+  .summary-modal__close:hover { background:#F0F1F3; }
+  .summary-modal__body { padding:24px; overflow-y:auto; flex:1; }
+  .summary-section { padding:0; }
+  .summary-section__title { font-size:14px; font-weight:600; color:#797A7C; margin:0 0 12px; }
+  hr.summary-divider { border:none; border-top:1px solid #E4E5E7; margin:20px 0; }
+  .summary-fields { display:grid; grid-template-columns:160px 1fr; row-gap:12px; align-items:baseline; }
+  .field-label { font-size:13px; font-weight:500; color:#797A7C; }
+  .field-value { font-size:14px; font-weight:400; color:#242527; }
+  .field-value--destacado { font-size:18px; font-weight:700; color:#242527; }
+  .field-value--ajuste { font-size:18px; font-weight:700; color:#2F4DAA; }
+  .summary-modal__footer { display:flex; align-items:center; justify-content:flex-end; gap:8px; padding:16px 24px; border-top:1px solid #E4E5E7; flex-shrink:0; }
+
+  /* Ratio — Gráfico de rango (ds-components.md § Ratio) */
+  .ratio__track { position:relative; height:16px; background:#F6F7F9; border:1px solid #E4E5E7; border-radius:4px; }
+  .ratio__zone { position:absolute; top:0; bottom:0; }
+  .ratio__zone--below { background:#FBEBBE; border-radius:3px 0 0 3px; }
+  .ratio__zone--in { background:#DDF7BF; }
+  .ratio__zone--above { background:#D9E2F9; border-radius:0 3px 3px 0; }
+  .ratio__median { position:absolute; top:-4px; bottom:-4px; width:2px; background:#797A7C; }
+  .ratio__marker { position:absolute; top:50%; width:11px; height:11px; margin:-5.5px 0 0 -5.5px; border-radius:50%; background:#2F4DAA; border:2px solid #fff; }
+  .ratio__marker--target { background:#6C87D8; }
+  .ratio__legend { display:flex; gap:14px; margin-top:8px; font-size:12px; color:#797A7C; flex-wrap:wrap; }
+  .ratio__legend span { display:inline-flex; align-items:center; gap:5px; }
+  .ratio__swatch { width:10px; height:10px; border-radius:2px; display:inline-block; }
+  .ratio__swatch--dot { border-radius:50%; }
+
+  /* Alert (ds-components.md § Alert): padding 16px · radius 8px · SIN border ·
+     ícono semántico obligatorio 24px · título 16px/700 · cuerpo 14px/400/lh16 · ancho 100% */
+  .alert { display:flex; gap:12px; align-items:flex-start; border-radius:8px; padding:16px; width:100%; font-size:14px; font-weight:400; line-height:16px; }
+  .alert--info    { background:#DDF1FB; color:#247391; }
+  .alert--warning { background:#FAF5CA; color:#716600; }
+  .alert--danger  { background:#FFE0CD; color:#B72C3A; }
+  .alert > .material-symbols-outlined { font-size:24px; flex-shrink:0; }
+  .alert strong { display:block; font-size:16px; font-weight:700; margin-bottom:4px; }
+  .alert__close { margin-left:auto; border:none; background:transparent; color:inherit; cursor:pointer; display:flex; padding:0; flex-shrink:0; }
+  .fiji-alert-bajada .alert { margin:16px 0 12px; }
+
+  .notify { position:fixed; top:16px; right:16px; width:300px; border-radius:8px; padding:12px; box-shadow:0 6px 10px 4px rgba(0,0,0,0.15), 0 2px 4px 0 rgba(0,0,0,0.25); z-index:1100; display:flex; gap:8px; align-items:flex-start; background:#DDF7BF; color:#1D6E01; }
+  .notify__title { font-size:14px; font-weight:700; }
+  .notify__desc { font-size:12px; margin-top:2px; }
+  .notify__close { margin-left:auto; border:none; background:transparent; color:inherit; cursor:pointer; padding:0; display:flex; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ TOPBAR (ui-topbar.md) ══════════════════ -->
+<header class="main-header" style="position:fixed;top:0;left:0;right:0;z-index:980;background:#FFFFFF;height:60px;border-radius:0 0 8px 8px;box-shadow:0 1px 2px 0 rgba(0,0,0,0.30), 0 2px 5px 2px rgba(0,0,0,0.15);display:flex;align-items:center;padding:0 16px;gap:8px;">
+  <nav style="display:flex;align-items:center;gap:4px;flex:1;">
+    <a style="height:44px;width:44px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#2F4DAA;text-decoration:none;cursor:pointer;">
+      <span class="material-symbols-outlined" style="font-size:22px;">menu</span>
+    </a>
+    <div style="display:flex;align-items:center;background:#F6F7F9;border:1px solid #E4E5E7;border-radius:4px;padding:0 12px;height:36px;width:280px;gap:8px;margin-left:8px;">
+      <span class="material-symbols-outlined" style="font-size:18px;color:#A3A4A5;">search</span>
+      <input type="text" placeholder="Buscar (Ctrl+B)" style="border:none;background:transparent;outline:none;font-family:'Nunito Sans',sans-serif;font-size:14px;color:#242527;width:100%;">
+    </div>
+  </nav>
+  <nav style="display:flex;align-items:center;gap:2px;margin-left:auto;">
+    <a title="Buk AI" style="height:44px;width:44px;border-radius:4px;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;">
+      <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#6B4FBB,#2F4DAA);display:flex;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:#fff;">auto_awesome</span>
+      </div>
+    </a>
+    <a title="Notificaciones" style="height:44px;width:44px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#2F4DAA;text-decoration:none;cursor:pointer;position:relative;">
+      <span class="material-symbols-outlined" style="font-size:22px;">notifications</span>
+      <span style="position:absolute;top:6px;right:4px;background:#F95E50;color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:1px 5px;min-width:16px;text-align:center;line-height:14px;">3</span>
+    </a>
+    <a title="Configuración" style="height:44px;width:44px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#2F4DAA;text-decoration:none;cursor:pointer;">
+      <span class="material-symbols-outlined" style="font-size:22px;">settings</span>
+    </a>
+    <a title="Novedades" style="height:44px;width:44px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#2F4DAA;text-decoration:none;cursor:pointer;">
+      <span class="material-symbols-outlined" style="font-size:22px;">campaign</span>
+    </a>
+    <a title="Ayuda" style="height:44px;width:44px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#2F4DAA;text-decoration:none;cursor:pointer;">
+      <span class="material-symbols-outlined" style="font-size:22px;">help</span>
+    </a>
+    <a title="Mi cuenta" style="height:44px;padding:0 8px 0 12px;border-radius:4px;display:flex;align-items:center;gap:8px;text-decoration:none;cursor:pointer;">
+      <div style="width:32px;height:32px;border-radius:50%;background:#2F4DAA;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0;">LT</div>
+      <span style="font-size:14px;color:#242527;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Lucía Torres</span>
+    </a>
+  </nav>
+</header>
+
+<!-- ══════════════════ SIDEBAR (ui-sidebar.md) ════════════════ -->
+<aside class="sb-wrap">
+  <div class="sb-rail">
+    <nav>
+      <a class="sb-rail-link" title="Mi Empresa"><span class="material-symbols-outlined" style="font-size:20px;">home</span></a>
+      <a class="sb-rail-link active" title="Administrativo"><span class="material-symbols-outlined" style="font-size:20px;">pending_actions</span></a>
+      <a class="sb-rail-link" title="Remuneraciones"><span class="material-symbols-outlined" style="font-size:20px;">paid</span></a>
+      <a class="sb-rail-link" title="Control de Asistencia"><span class="material-symbols-outlined" style="font-size:20px;">punch_clock</span></a>
+      <a class="sb-rail-link" title="Desarrollo Organizacional"><span class="material-symbols-outlined" style="font-size:20px;">volunteer_activism</span></a>
+      <a class="sb-rail-link" title="Beneficios"><span class="material-symbols-outlined" style="font-size:20px;">card_giftcard</span></a>
+      <a class="sb-rail-link" title="Capacitaciones"><span class="material-symbols-outlined" style="font-size:20px;">school</span></a>
+      <a class="sb-rail-link" title="Reportería"><span class="material-symbols-outlined" style="font-size:20px;">folder</span></a>
+      <a class="sb-rail-link" title="Seguridad y Salud"><span class="material-symbols-outlined" style="font-size:20px;">admin_panel_settings</span></a>
+      <a class="sb-rail-link" title="Marketplace"><span class="material-symbols-outlined" style="font-size:20px;">store</span></a>
+      <a class="sb-rail-link" title="Buk Finanzas"><span class="material-symbols-outlined" style="font-size:20px;">account_balance</span></a>
+    </nav>
+  </div>
+  <div class="sb-panel">
+    <div class="sb-logo">
+      <svg width="100" height="50" viewBox="0 0 100 50" fill="none" xmlns="http://www.w3.org/2000/svg" style="max-width:140px;width:100%;">
+        <path d="M10.2 5.8999H14.9V30.1999C14.9 32.9999 15.6 35.0999 17 36.5999C18.5 38.1999 20.7 39.0999 22.9 38.8999C25.2 38.9999 27.4 38.1999 29 36.5999C30.4 35.0999 31.2 32.9999 31.2 30.0999C31.5 25.5999 28.1 21.5999 23.7 21.2999C23.3 21.2999 22.9 21.2999 22.5 21.2999C20.4 21.1999 18.3 21.8999 16.7 23.1999V18.5999C18.6 17.5999 20.8 16.9999 23 16.9999C26.5 16.8999 29.8 18.1999 32.2 20.5999C34.6 22.9999 35.8 26.1999 35.8 30.1999C35.8 34.3999 34.5 37.6999 32 39.8999C29.4 42.2999 25.9 43.4999 22.4 43.3999C19 43.5999 15.8 42.1999 13.4 39.7999C11.1 37.3999 10 34.1999 10 30.0999V5.8999H10.2Z" fill="white"/>
+        <path d="M62.6004 43H53.5004C49.6004 43 46.8004 42.4 45.1004 41.2C43.7004 40.4 42.7004 39.1 42.2004 37.6C41.8004 35.7 41.5004 33.9 41.6004 31.9V17.5H46.3004V31.7C46.3004 32.4 46.3004 32.9 46.4004 33.3C46.5004 33.9 46.6004 34.5 46.7004 35C46.9004 35.6 47.2004 36.2 47.6004 36.7C48.1004 37.2 48.6004 37.6 49.3004 37.9C50.1004 38.2 51.1004 38.4 52.0004 38.4H58.0004V17.5H62.6004V43Z" fill="white"/>
+        <path d="M83.8998 17.4999H89.0998L82.6998 28.4999C86.9998 29.6999 89.1998 33.1999 89.1998 39.0999V42.9999H84.4998V39.0999C84.5998 37.0999 83.7998 34.9999 82.3998 33.5999C80.9998 32.2999 78.9998 31.6999 76.4998 31.6999C75.6998 31.6999 74.7998 31.7999 73.9998 31.8999V42.9999H69.2998V5.8999H73.9998V27.5999C75.3998 27.3999 76.9998 27.3999 78.3998 27.5999L83.8998 17.4999Z" fill="white"/>
+        <path d="M5.1 24.7C5.1 26.1 4 27.2 2.6 27.2C1.2 27.2 0 26.2 0 24.7C0 23.3 1.1 22.2 2.5 22.2C3.9 22.2 5.1 23.3 5.1 24.7Z" fill="white"/>
+        <path d="M98 24.7C98 26.1 96.9 27.2 95.5 27.2C94.1 27.2 93 26.1 93 24.7C93 23.3 94.1 22.2 95.5 22.2C96.9 22.2 98 23.3 98 24.7Z" fill="white"/>
+      </svg>
+    </div>
+    <div class="sb-section-title">Administrativo</div>
+    <div class="sb-nav">
+      <!-- Orden e íconos según ui-sidebar.md § Íconos de ítems de nivel 2 › Administrativo -->
+      <a class="sb-item"><span class="material-symbols-outlined" style="font-size:18px;">poll</span>Panel de control</a>
+      <a class="sb-item has-sub"><span class="sb-item-label"><span class="material-symbols-outlined" style="font-size:18px;">badge</span>Colaboradores</span><span class="material-symbols-outlined sb-caret">chevron_right</span></a>
+      <a class="sb-item has-sub"><span class="sb-item-label"><span class="material-symbols-outlined" style="font-size:18px;">account_tree</span>Organización</span><span class="material-symbols-outlined sb-caret">chevron_right</span></a>
+      <a class="sb-item has-sub"><span class="sb-item-label"><span class="material-symbols-outlined" style="font-size:18px;">graph_1</span>Workflow</span><span class="material-symbols-outlined sb-caret">chevron_right</span></a>
+      <a class="sb-item has-sub"><span class="sb-item-label"><span class="material-symbols-outlined" style="font-size:18px;">event_available</span>Asistencia</span><span class="material-symbols-outlined sb-caret">chevron_right</span></a>
+      <a class="sb-item has-sub"><span class="sb-item-label"><span class="material-symbols-outlined" style="font-size:18px;">file_copy</span>Documentos y Firma</span><span class="material-symbols-outlined sb-caret">chevron_right</span></a>
+      <a class="sb-item has-sub"><span class="sb-item-label"><span class="material-symbols-outlined" style="font-size:18px;">fact_check</span>Onboarding</span><span class="material-symbols-outlined sb-caret">chevron_right</span></a>
+      <a class="sb-item has-sub"><span class="sb-item-label"><span class="material-symbols-outlined" style="font-size:18px;">inventory</span>Gestión de activos</span><span class="material-symbols-outlined sb-caret">chevron_right</span></a>
+      <a class="sb-item has-sub"><span class="sb-item-label"><span class="material-symbols-outlined" style="font-size:18px;">analytics</span>Headcount Planning</span><span class="material-symbols-outlined sb-caret">chevron_right</span></a>
+      <a class="sb-item has-sub"><span class="sb-item-label"><span class="material-symbols-outlined" style="font-size:18px;">paid</span>Compensaciones</span><span class="material-symbols-outlined sb-caret open">expand_less</span></a>
+      <a class="sb-subitem active">Bandas Salariales</a>
+      <a class="sb-subitem">Estudio Salarial</a>
+      <a class="sb-subitem">Configuraciones</a>
+      <a class="sb-item has-sub"><span class="sb-item-label"><span class="material-symbols-outlined" style="font-size:18px;">apps</span>Otros</span><span class="material-symbols-outlined sb-caret">chevron_right</span></a>
+    </div>
+  </div>
+</aside>
+
+<div class="content-wrapper">
+
+  <!-- ══════════ VISTA A · INDEX (origen del flujo) ══════════ -->
+  <div id="vista-index">
+    <div class="content" style="background:#FAFCFD; min-height:100vh;">
+
+      <div class="fiji-main-header">
+        <div class="fiji-main-header__inner">
+          <h2 class="fiji-main-header__title">Bandas salariales</h2>
+        </div>
+        <ul class="fiji-nav-tabs">
+          <li><a class="fiji-nav-tab">Cargos</a></li>
+          <li><a class="fiji-nav-tab">Niveles</a></li>
+          <li><a class="fiji-nav-tab active">Colaboradores</a></li>
+        </ul>
+        <ul class="fiji-subtabs">
+          <li><a class="fiji-subtab active">Banda salarial por cargo</a></li>
+          <li><a class="fiji-subtab">Banda salarial por nivel</a></li>
+        </ul>
+      </div>
+
+      <div class="fiji-index">
+        <div class="fiji-body">
+
+          <div class="organism-card-metric">
+            <div class="molecule-card-metric">
+              <span class="card-metric__name">Colaboradores sin banda</span>
+              <div class="card-metric__value-container"><span class="card-metric__value">167</span></div>
+            </div>
+            <div class="molecule-card-metric">
+              <span class="card-metric__name">Colaboradores sobre la banda</span>
+              <div class="card-metric__value-container"><span class="card-metric__value">2</span><span class="card-metric__unit">%</span></div>
+            </div>
+            <div class="molecule-card-metric">
+              <span class="card-metric__name">Colaboradores bajo la banda</span>
+              <div class="card-metric__value-container"><span class="card-metric__value">18</span><span class="card-metric__unit">%</span></div>
+            </div>
+            <div class="molecule-card-metric">
+              <span class="card-metric__name">
+                Compa-ratio promedio
+                <span class="material-symbols-outlined" title="Compensación teórica dividida por el sueldo objetivo de la banda del cargo">info</span>
+              </span>
+              <div class="card-metric__value-container"><span class="card-metric__value">0,98</span></div>
+            </div>
+          </div>
+
+          <div class="fiji-alert-bajada">
+            <div class="alert alert--info" role="alert">
+              <span class="material-symbols-outlined">info</span>
+              <div>
+                <strong>Haz tu análisis salarial más preciso</strong>
+                Registra la compensación teórica de tus colaboradores para obtener un compa-ratio y un posicionamiento en banda más exactos.
+              </div>
+              <button class="alert__close" title="Cerrar aviso"><span class="material-symbols-outlined" style="font-size:18px;">close</span></button>
+            </div>
+          </div>
+
+          <div class="fiji-top-menu">
+            <div class="fiji-filter-zone">
+              <button class="btn-icon-fiji" title="Filtros avanzados">
+                <span class="material-symbols-outlined" style="font-size:18px;">filter_alt</span>
+              </button>
+            </div>
+            <label class="items-per-page-label">
+              Ver <select><option>25</option><option>50</option><option>100</option></select> de 100
+            </label>
+            <div class="fiji-top-actions" style="flex:none;">
+              <button class="btn-icon-fiji" title="Exportar">
+                <span class="material-symbols-outlined" style="font-size:18px;">download</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="fiji-table" id="tabla-bandas">
+              <thead>
+                <tr class="th-labels">
+                  <th><div class="th-label">Colaborador <span class="material-symbols-outlined" style="font-size:16px;color:#A3A4A5;">swap_vert</span></div></th>
+                  <th><div class="th-label">Cargo <span class="material-symbols-outlined" style="font-size:16px;color:#A3A4A5;">swap_vert</span></div></th>
+                  <th><div class="th-label">Área <span class="material-symbols-outlined" style="font-size:16px;color:#A3A4A5;">swap_vert</span></div></th>
+                  <th>
+                    <div class="th-label">Compensación teórica
+                      <span class="material-symbols-outlined" style="font-size:16px;color:#797A7C;" title="Fijo garantizado más variable objetivo y beneficios valorizados">help</span>
+                      <span class="material-symbols-outlined" style="font-size:16px;color:#A3A4A5;">swap_vert</span>
+                    </div>
+                  </th>
+                  <th><div class="th-label">Posición en la banda <span class="material-symbols-outlined" style="font-size:16px;color:#A3A4A5;">swap_vert</span></div></th>
+                  <th><div class="th-label">Posición y compa-ratio <span class="material-symbols-outlined" style="font-size:16px;color:#A3A4A5;">swap_vert</span></div></th>
+                  <th><div class="th-label">Compa-ratio <span class="material-symbols-outlined" style="font-size:16px;color:#A3A4A5;">swap_vert</span></div></th>
+                  <th><div class="th-label">Última modificación de sueldo <span class="material-symbols-outlined" style="font-size:16px;color:#A3A4A5;">swap_vert</span></div></th>
+                  <th><div class="th-label">Resultado última evaluación <span class="material-symbols-outlined" style="font-size:16px;color:#A3A4A5;">swap_vert</span></div></th>
+                  <th class="col-actions">
+                    <div class="th-col-actions__inner">
+                      <button class="btn-icon-fiji" title="Configurar columnas">
+                        <span class="material-symbols-outlined" style="font-size:18px;">tune</span>
+                      </button>
+                    </div>
+                  </th>
+                </tr>
+                <tr class="th-filters">
+                  <th><input class="th-input" type="text" placeholder="Buscar por nombre"></th>
+                  <th><input class="th-input" type="text" placeholder="Buscar por..."></th>
+                  <th><input class="th-input" type="text" placeholder="Buscar por..."></th>
+                  <th><input class="th-input" type="text" placeholder="Buscar por valor"></th>
+                  <th><select class="th-select"><option value="">Seleccionar</option><option>Bajo la banda</option><option>En la banda</option><option>Sobre la banda</option></select></th>
+                  <th><input class="th-input" type="text" placeholder="Buscar por..."></th>
+                  <th><input class="th-input" type="text" placeholder="Buscar por valor"></th>
+                  <th><input class="th-input" type="text" placeholder="DD/MM/AAAA"></th>
+                  <th><select class="th-select"><option value="">Seleccionar</option><option>Insuficiente</option><option>Medio</option><option>Bueno</option><option>Sobrecumplimiento</option></select></th>
+                  <th class="col-actions"><span class="th-empty"></span></th>
+                </tr>
+              </thead>
+              <tbody id="tabla-body"></tbody>
+            </table>
+          </div>
+
+          <div class="fiji-paginator">
+            <ul class="pagination">
+              <li class="page-item disabled"><a class="page-link"><span class="material-symbols-outlined" style="font-size:16px;">chevron_left</span></a></li>
+              <li class="page-item active"><a class="page-link" href="#">1</a></li>
+              <li class="page-item"><a class="page-link" href="#">2</a></li>
+              <li class="page-item"><a class="page-link" href="#">3</a></li>
+              <li class="page-item"><a class="page-link" href="#">4</a></li>
+              <li class="page-item"><a class="page-link" href="#"><span class="material-symbols-outlined" style="font-size:16px;">chevron_right</span></a></li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ VISTA B · FORMULARIO FULL-WIDTH ══════════ -->
+  <div id="vista-form" class="show-surface" hidden>
+
+    <div class="show-page-header">
+      <div class="fiji-header-desktop">
+        <button class="show-back-btn" id="btn-volver" aria-label="Volver a bandas salariales">
+          <span class="material-symbols-outlined" style="font-size:24px;">arrow_back</span>
+        </button>
+        <div class="show-title-block">
+          <h1 class="show-page-header__title">Simular ajuste de equidad</h1>
+          <p class="show-page-header__subtitle" id="pg-subtitle">—</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="show-content">
+
+      <!-- Alert de error: aparece SOLO tras intentar simular con datos inválidos -->
+      <div class="form-alert" id="form-alert" hidden>
+        <span class="material-symbols-outlined form-alert__icon" style="font-size:20px;">error_outline</span>
+        <span class="form-alert__text" id="form-alert-texto"></span>
+      </div>
+
+      <!-- Grid: 6 de 12 columnas, alineado a la izquierda -->
+      <div class="form-grid">
+        <div class="form-outer-box">
+          <div class="form-body">
+
+            <!-- Bajada del formulario (elemento fijo del patrón) -->
+            <p class="form-bajada" id="form-bajada">—</p>
+
+            <!-- Sección 1 — la primera nunca lleva título -->
+            <div class="form-section">
+
+              <div class="form-group">
+                <label class="form-label">¿Hasta dónde quieres llevarlo?</label>
+                <div class="radio-group">
+
+                  <label class="radio-item" data-op="objetivo">
+                    <input type="radio" name="destino" value="objetivo" checked>
+                    <span class="radio-control"></span>
+                    <span class="radio-text">Hasta el sueldo objetivo de su banda
+                      <span class="radio-helper" id="h-objetivo">—</span>
+                    </span>
+                  </label>
+
+                  <label class="radio-item" data-op="punto">
+                    <input type="radio" name="destino" value="punto">
+                    <span class="radio-control"></span>
+                    <span class="radio-text">Hasta otro punto de su banda
+                      <span class="radio-helper" id="h-punto">—</span>
+                    </span>
+                  </label>
+
+                  <label class="radio-item" data-op="compa">
+                    <input type="radio" name="destino" value="compa">
+                    <span class="radio-control"></span>
+                    <span class="radio-text">Hasta un compa-ratio determinado
+                      <span class="radio-helper" id="h-compa">—</span>
+                    </span>
+                  </label>
+
+                  <label class="radio-item" data-op="pares">
+                    <input type="radio" name="destino" value="pares">
+                    <span class="radio-control"></span>
+                    <span class="radio-text">Hasta la mediana de sus pares
+                      <span class="radio-helper" id="h-pares">—</span>
+                    </span>
+                  </label>
+
+                </div>
+              </div>
+
+              <div class="form-group" id="grupo-punto" hidden>
+                <label class="form-label" for="input-punto">Punto de su banda</label>
+                <select class="form-input" id="input-punto">
+                  <option value="min">Mínimo de la banda</option>
+                  <option value="p25" selected>P25 — cuartil inferior</option>
+                  <option value="p75">P75 — cuartil superior</option>
+                  <option value="max">Máximo de la banda</option>
+                </select>
+              </div>
+
+              <div class="form-group" id="grupo-compa" hidden>
+                <label class="form-label" for="input-compa">
+                  Compa-ratio de destino
+                  <span class="material-symbols-outlined tooltip-icon" title="Proporción entre el monto y el sueldo objetivo de la banda. 1,00 equivale al sueldo objetivo.">help</span>
+                </label>
+                <input class="form-input" id="input-compa" type="text" value="0,95" inputmode="decimal">
+                <p class="form-helper" id="helper-compa">Valor entre 0,80 y 1,20</p>
+              </div>
+
+            </div>
+
+            <!-- Sección 2 — desde la segunda sí puede llevar título -->
+            <div class="form-section">
+              <h2 class="form-section__title">Condiciones de aplicación</h2>
+              <p class="form-section__subtitle">Acotan el resultado y definen cuánto pesa en el presupuesto del año.</p>
+
+              <div class="form-group">
+                <label class="form-label" for="input-tope">
+                  Tope de ajuste
+                  <span class="material-symbols-outlined tooltip-icon" title="El resultado no supera este porcentaje aunque el destino elegido lo requiera">help</span>
+                </label>
+                <input class="form-input" id="input-tope" type="text" value="15" inputmode="decimal">
+                <p class="form-helper" id="helper-tope">—</p>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="input-fecha">Fecha de aplicación</label>
+                <input class="form-input" id="input-fecha" type="date" value="2026-09-01" placeholder="DD/MM/AAAA">
+                <p class="form-helper" id="helper-fecha">—</p>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+        <div></div><!-- columna derecha vacía (6 de 12) -->
+      </div>
+
+    </div>
+
+    <!-- Footer fijo — Cancelar izquierda, acción principal derecha, sin íconos -->
+    <div class="form-footer">
+      <button class="btn btn-secondary" id="btn-cancelar">Cancelar</button>
+      <div class="form-footer__right">
+        <button class="btn btn-primary" id="btn-simular">Simular ajuste</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ MODAL SUMMARY — resultado de la simulación ══════════
+     ⚠️ Dos desviaciones respecto de ui-summary.md, declaradas para revisión con DS:
+        1. El trigger documentado del Summary es el ícono manage_search desde un Index.
+           Aquí lo abre el CTA de un formulario.
+        2. El footer del Summary admite solo acciones de redirección; "Copiar ajuste" no lo es.
+     ══════════════════════════════════════════════════════════════ -->
+<div class="summary-overlay" id="sum-overlay" hidden>
+  <div class="summary-modal" role="dialog" aria-modal="true" aria-labelledby="sum-title">
+
+    <div class="summary-modal__header">
+      <h2 class="summary-modal__title" id="sum-title">Resultado de la simulación</h2>
+      <button class="summary-modal__close" id="sum-close" title="Cerrar">
+        <span class="material-symbols-outlined" style="font-size:20px;">close</span>
+      </button>
+    </div>
+
+    <div class="summary-modal__body">
+
+      <div class="summary-section">
+        <div class="summary-fields">
+          <span class="field-label">Colaborador</span><span class="field-value" id="s-nombre">—</span>
+          <span class="field-label">Cargo</span><span class="field-value" id="s-cargo">—</span>
+          <span class="field-label">Banda del cargo</span><span class="field-value" id="s-banda">—</span>
+          <span class="field-label">Base de comparación</span><span class="field-value" id="s-base">—</span>
+          <span class="field-label">Destino elegido</span><span class="field-value" id="s-destino">—</span>
+          <span class="field-label">Fecha de aplicación</span><span class="field-value" id="s-fecha">—</span>
+        </div>
+      </div>
+
+      <hr class="summary-divider">
+
+      <div class="summary-section">
+        <h3 class="summary-section__title">Situación actual</h3>
+        <div class="summary-fields">
+          <span class="field-label">Monto actual</span><span class="field-value" id="s-actual">—</span>
+          <span class="field-label">Posición en la banda</span><span class="field-value" id="s-pos">—</span>
+          <span class="field-label">Compa-ratio</span><span class="field-value" id="s-compa">—</span>
+          <span class="field-label">Brecha vs. pares</span><span class="field-value" id="s-brecha">—</span>
+        </div>
+      </div>
+
+      <hr class="summary-divider">
+
+      <div class="summary-section">
+        <h3 class="summary-section__title">Resultado simulado</h3>
+        <div class="summary-fields">
+          <span class="field-label">Monto simulado</span><span class="field-value field-value--destacado" id="s-monto">—</span>
+          <span class="field-label">Ajuste</span><span class="field-value field-value--ajuste" id="s-ajuste">—</span>
+          <span class="field-label">Diferencia mensual</span><span class="field-value" id="s-delta">—</span>
+          <span class="field-label">Nueva posición</span><span class="field-value" id="s-pos-new">—</span>
+          <span class="field-label">Nuevo compa-ratio</span><span class="field-value" id="s-compa-new">—</span>
+          <span class="field-label">Presupuesto del año</span><span class="field-value" id="s-presupuesto">—</span>
+          <span class="field-label">Costo anualizado</span><span class="field-value" id="s-anual">—</span>
+
+          <!-- El Ratio se implementa como campo HTML: es el valor de esta fila -->
+          <span class="field-label">Movimiento en banda</span>
+          <span class="field-value">
+            <div class="ratio__track" id="s-track">
+              <div class="ratio__zone ratio__zone--below" id="s-zone-below"></div>
+              <div class="ratio__zone ratio__zone--in" id="s-zone-in"></div>
+              <div class="ratio__zone ratio__zone--above" id="s-zone-above"></div>
+              <div class="ratio__median" id="s-median"></div>
+              <div class="ratio__marker ratio__marker--target" id="s-marker-target"></div>
+              <div class="ratio__marker" id="s-marker-actual"></div>
+            </div>
+            <div class="ratio__legend">
+              <span><i class="ratio__swatch" style="background:#FBEBBE;"></i>Bajo</span>
+              <span><i class="ratio__swatch" style="background:#DDF7BF;"></i>En banda</span>
+              <span><i class="ratio__swatch" style="background:#D9E2F9;"></i>Sobre</span>
+              <span><i class="ratio__swatch ratio__swatch--dot" style="background:#2F4DAA;"></i>Hoy</span>
+              <span><i class="ratio__swatch ratio__swatch--dot" style="background:#6C87D8;"></i>Simulado</span>
+            </div>
+          </span>
+        </div>
+
+        <div id="s-alert-wrap" style="margin-top:20px;"></div>
+      </div>
+
+    </div>
+
+    <div class="summary-modal__footer">
+      <button class="btn btn-secondary" id="sum-editar">Volver a editar</button>
+      <button class="btn btn-primary" id="sum-copiar">Copiar ajuste</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="notify" id="notify" hidden>
+  <span class="material-symbols-outlined" style="font-size:24px;">check_circle_outline</span>
+  <div>
+    <div class="notify__title">Ajuste copiado</div>
+    <div class="notify__desc">Ya puedes pegarlo donde lo necesites.</div>
+  </div>
+  <button class="notify__close" id="notify-close"><span class="material-symbols-outlined" style="font-size:18px;">close</span></button>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   FORMATO — Chile: miles con punto, decimales con coma
+   ══════════════════════════════════════════════════════════════ */
+const CLP = n => new Intl.NumberFormat('es-CL', { maximumFractionDigits:0 }).format(Math.round(n));
+const PCT = n => new Intl.NumberFormat('es-CL', { minimumFractionDigits:1, maximumFractionDigits:1 }).format(n);
+const DEC = n => new Intl.NumberFormat('es-CL', { minimumFractionDigits:2, maximumFractionDigits:2 }).format(n);
+const signo = n => n >= 0 ? '+' : '−';
+const parseDec = t => { const n = parseFloat(String(t).replace(/\./g,'').replace(',','.')); return isNaN(n) ? null : n; };
+const $ = id => document.getElementById(id);
+
+/* ══════════════════════════════════════════════════════════════
+   DATOS — `objetivo` es el sueldo objetivo de la banda, ya definido
+   en su configuración. Es el denominador del compa-ratio.
+   ══════════════════════════════════════════════════════════════ */
+const FOCO = {
+  nombre:'García López, Juan Carlos',
+  cargo:'Software Engineer L1',
+  area:'Desarrollo de productos',
+  bandaNombre:'Software Engineer · L1',
+  ultimaEvaluacion:'Medio · ciclo 2025',
+  paresDesc:'18 pares con su mismo cargo y evaluación',
+  bases:{
+    teorica:{ label:'Compensación teórica', min:1150000, p25:1300000, objetivo:1450000, p75:1600000, max:1750000, actual:1100000, pares:1232000 },
+    bruto:  { label:'Sueldo bruto',         min:1000000, p25:1130000, objetivo:1260000, p75:1390000, max:1520000, actual: 950000, pares:1064000 },
+    liquido:{ label:'Sueldo líquido',       min: 830000, p25: 935000, objetivo:1045000, p75:1155000, max:1260000, actual: 790000, pares: 884800 }
+  }
+};
+
+/* La base de comparación viene de Compensaciones > Configuraciones */
+const BASE = 'teorica';
+const baseActual = () => FOCO.bases[BASE];
+
+const FILAS = [
+  ['García López, Juan Carlos','F1','Software Engineer L1','Desarrollo de productos',1100000,0.76,'bajo','01/01/2024','medio'],
+  ['Martínez Pérez, Ana María','F1','Analista de Datos Junior','Desarrollo de productos',1750000,1.04,'en','15/03/2024','sobre'],
+  ['Fernández Ruiz, Pedro','F1','Especialista en Soporte Técnico','Atención al cliente',2100000,1.08,'en','22/06/2024','medio'],
+  ['Sánchez Torres, Laura','F1','Asistente Administrativo','Atención al cliente',1900000,1.06,'en','30/09/2024','medio'],
+  ['Ramírez Gómez, Luis','F1','Coordinador de Marketing Junior','Marketing digital',1450000,0.97,'en','05/12/2024','bueno'],
+  ['Hernández Díaz, Sofía','F1','Asociado de Ventas Internas','Desarrollo de productos',2300000,1.02,'en','11/01/2025','medio'],
+  ['Cruz Martínez, Javier','F1','Reclutador Junior','Desarrollo de productos',1600000,0.94,'en','20/04/2025','medio'],
+  ['Morales Castillo, Elena','F1','Software Engineer L2','Desarrollo de productos',2500000,1.01,'en','30/07/2025','bueno'],
+  ['Ortega Ramos, Andrés','F1','Analista de Datos Senior','Desarrollo de productos',2980000,1.09,'en','01/02/2025','bueno'],
+  ['Peña Vargas, Marcela','F1','Diseñadora de Producto','Desarrollo de productos',2350000,0.91,'en','18/08/2024','medio'],
+  ['Quiroga Lara, Tomás','F1','Software Engineer L1','Desarrollo de productos',1280000,0.88,'bajo','04/11/2024','medio'],
+  ['Rojas Contreras, Camila','F1','Especialista en Soporte Técnico','Atención al cliente',1980000,1.02,'en','12/05/2025','bueno'],
+  ['Salazar Núñez, Diego','F1','Coordinador de Marketing','Marketing digital',2190000,1.00,'en','01/01/2026','medio'],
+  ['Torres Aguirre, Valentina','F1','Reclutadora Senior','Desarrollo de productos',2410000,1.05,'en','25/09/2025','sobre'],
+  ['Ubilla Carrasco, Manuel','F1','Asistente Administrativo','Atención al cliente',1620000,0.90,'en','03/03/2025','medio'],
+  ['Vega Herrera, Paula','F1','Software Engineer L3','Desarrollo de productos',3450000,1.13,'sobre','01/01/2026','sobre'],
+  ['Wilson Cáceres, Ricardo','F1','Analista de Datos Junior','Desarrollo de productos',1520000,0.86,'bajo','14/06/2024','medio'],
+  ['Yáñez Bustos, Daniela','F1','Diseñadora de Producto','Desarrollo de productos',2620000,1.03,'en','01/01/2026','bueno'],
+  ['Zamora Pinto, Esteban','F1','Asociado de Ventas Internas','Desarrollo de productos',2050000,0.93,'en','20/10/2024','medio'],
+  ['Acuña Miranda, Javiera','F1','Especialista en Soporte Técnico','Atención al cliente',1870000,0.96,'en','08/02/2025','medio'],
+  ['Bustamante Soto, Álvaro','F1','Software Engineer L2','Desarrollo de productos',2280000,0.92,'en','16/07/2024','medio'],
+  ['Cárdenas Fuentes, Rocío','F1','Coordinadora de Marketing Junior','Marketing digital',1390000,0.93,'en','29/11/2024','bueno'],
+  ['Duarte Espinoza, Felipe','F1','Analista de Datos Senior','Desarrollo de productos',2740000,1.00,'en','01/01/2026','medio'],
+  ['Escobar Tapia, Antonia','F1','Reclutadora Junior','Desarrollo de productos',1480000,0.87,'bajo','07/05/2024','medio'],
+  ['Figueroa Leiva, Cristián','F1','Asistente Administrativo','Atención al cliente',1740000,0.97,'en','01/01/2026','medio']
+];
+
+const POSICION = { bajo:{label:'Bajo la banda',clase:'badge-warning'}, en:{label:'En la banda',clase:'badge-success'}, sobre:{label:'Sobre la banda',clase:'badge-primary'} };
+const EVALU = {
+  insuficiente:{label:'Insuficiente',clase:'badge-warning',tip:'Bajo el estándar esperado para el cargo'},
+  medio:{label:'Medio',clase:'badge-default',tip:'Cumple el estándar esperado para el cargo'},
+  bueno:{label:'Bueno',clase:'badge-success',tip:'Supera el estándar esperado para el cargo'},
+  sobre:{label:'Sobrecumplimiento',clase:'badge-success',tip:'Supera ampliamente el estándar esperado'}
+};
+
+/* ══ Ratio — eje en compa-ratio ══ */
+const EJE = { desde:0.60, hasta:1.40 };
+const posEje = v => Math.max(0, Math.min(100, ((v - EJE.desde) / (EJE.hasta - EJE.desde)) * 100));
+const penetracion = (m,b) => (m - b.min) / (b.max - b.min);
+const compaRatio  = (m,b) => m / b.objetivo;
+
+function miniRatio(compa) {
+  const a = posEje(0.85), b = posEje(1.15), m = posEje(1.00), p = posEje(compa);
+  return `<span style="position:relative;display:inline-block;width:130px;height:10px;background:#F6F7F9;border:1px solid #E4E5E7;border-radius:3px;vertical-align:middle;">
+    <span style="position:absolute;top:0;bottom:0;left:0;width:${a}%;background:#FBEBBE;border-radius:2px 0 0 2px;"></span>
+    <span style="position:absolute;top:0;bottom:0;left:${a}%;width:${b-a}%;background:#DDF7BF;"></span>
+    <span style="position:absolute;top:0;bottom:0;left:${b}%;right:0;background:#D9E2F9;border-radius:0 2px 2px 0;"></span>
+    <span style="position:absolute;top:-3px;bottom:-3px;left:${m}%;width:2px;background:#797A7C;"></span>
+    <span style="position:absolute;top:50%;left:${p}%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#2F4DAA;border:1.5px solid #fff;"></span>
+  </span>`;
+}
+
+function pintarTabla() {
+  $('tabla-body').innerHTML = FILAS.map(
+    ([nombre,ficha,cargo,area,monto,compa,pos,fecha,ev], i) => {
+      const p = POSICION[pos], e = EVALU[ev];
+      return `<tr>
+        <td><a href="#" style="color:#2F4DAA;text-decoration:none;font-weight:500;">${nombre}</a><span class="badge-ficha">${ficha}</span></td>
+        <td>${cargo}</td><td>${area}</td><td>$${CLP(monto)}</td>
+        <td><span class="badge-chip ${p.clase}">${p.label}</span></td>
+        <td>${miniRatio(compa)}</td><td>${DEC(compa)}</td><td>${fecha}</td>
+        <td><span class="badge-chip ${e.clase}" title="${e.tip}">${e.label}</span></td>
+        <td class="col-actions">
+          <button class="td-action-btn" title="Ver resumen"><span class="material-symbols-outlined" style="font-size:18px;">manage_search</span></button>
+          <button class="td-action-btn" title="Editar sueldo"><span class="material-symbols-outlined" style="font-size:18px;">edit_note</span></button>
+          <button class="td-action-btn" title="Simular ajuste" data-sim="${i}"><span class="material-symbols-outlined" style="font-size:18px;">calculate</span></button>
+        </td>
+      </tr>`;
+    }).join('');
+  document.querySelectorAll('[data-sim]').forEach(b => b.addEventListener('click', irAFormulario));
+}
+
+/* ══════════════════════════════════════════════════════════════
+   FORMULARIO
+   ══════════════════════════════════════════════════════════════ */
+const destinoSel = () => document.querySelector('input[name="destino"]:checked').value;
+
+const DESTINO_LABEL = {
+  objetivo:'Sueldo objetivo de su banda',
+  punto:'Otro punto de su banda',
+  compa:'Un compa-ratio determinado',
+  pares:'Mediana de sus pares'
+};
+const PUNTO_LABEL = {
+  min:'Mínimo de la banda', p25:'P25 — cuartil inferior',
+  p75:'P75 — cuartil superior', max:'Máximo de la banda'
+};
+
+function montoDestino(d) {
+  const b = baseActual();
+  if (d === 'objetivo') return b.objetivo;
+  if (d === 'punto')    return b[$('input-punto').value];
+  if (d === 'pares')    return b.pares;
+  if (d === 'compa')    { const v = parseDec($('input-compa').value); return v === null ? null : v * b.objetivo; }
+  return null;
+}
+
+function actualizarCabecera() {
+  const b = baseActual();
+  $('pg-subtitle').textContent = `${FOCO.nombre} · ${FOCO.cargo} · ${FOCO.area}`;
+  const pen = penetracion(b.actual, b);
+  const ubicacion = b.actual < b.min ? 'bajo el mínimo de su banda'
+                  : b.actual > b.max ? 'sobre el máximo de su banda'
+                  : `en el ${PCT(pen * 100)}% de su banda`;
+  $('form-bajada').innerHTML =
+    `Hoy su <strong>${b.label.toLowerCase()}</strong> es <strong>$${CLP(b.actual)}</strong> — ${ubicacion} ` +
+    `($${CLP(b.min)} – $${CLP(b.max)}, sueldo objetivo $${CLP(b.objetivo)}), con compa-ratio ${DEC(compaRatio(b.actual, b))}. ` +
+    `La base de comparación está definida en Compensaciones. Esta simulación no modifica su sueldo.`;
+}
+
+/* Cada opción se traduce a monto y ajuste en su propio helper */
+function actualizarHelpers() {
+  const b = baseActual();
+  const tope = parseDec($('input-tope').value);
+  const techo = (tope !== null && tope >= 0) ? b.actual * (1 + tope / 100) : null;
+
+  const describir = (monto, extra) => {
+    if (monto === null || isNaN(monto)) return extra || '—';
+    const pct = monto / b.actual - 1;
+    let txt = `$${CLP(monto)} · ${signo(pct)}${PCT(Math.abs(pct) * 100)}%`;
+    if (extra) txt += ` — ${extra}`;
+    if (techo !== null && monto > techo) txt += ` · el tope lo dejaría en $${CLP(techo)}`;
+    return txt;
+  };
+
+  $('h-objetivo').textContent = describir(b.objetivo, 'punto de referencia definido para el cargo');
+  $('h-punto').textContent    = describir(montoDestino('punto'), PUNTO_LABEL[$('input-punto').value]);
+  $('h-compa').textContent    = describir(montoDestino('compa'));
+  $('h-pares').textContent    = describir(b.pares, FOCO.paresDesc);
+
+  $('helper-tope').textContent = (techo === null)
+    ? 'Porcentaje máximo de alza sobre el monto actual'
+    : `Con ${PCT(tope)}%, el máximo aplicable es $${CLP(techo)}`;
+
+  const f = new Date($('input-fecha').value + 'T00:00:00');
+  const meses = isNaN(f) ? null : Math.max(0, 12 - f.getMonth());
+  $('helper-fecha').textContent = (meses === null)
+    ? 'Introduce la fecha en formato DD/MM/AAAA'
+    : `El costo del ajuste pesa ${meses} ${meses === 1 ? 'mes' : 'meses'} de ${f.getFullYear()}`;
+}
+
+function actualizarCondicionales() {
+  const d = destinoSel();
+  $('grupo-punto').hidden = d !== 'punto';
+  $('grupo-compa').hidden = d !== 'compa';
+  actualizarHelpers();
+}
+
+function limpiarErrores() {
+  $('form-alert').hidden = true;
+  ['input-compa','input-tope'].forEach(id => $(id).classList.remove('form-input--error'));
+  $('helper-compa').textContent = 'Valor entre 0,80 y 1,20';
+  $('helper-compa').classList.remove('form-helper--error');
+  $('helper-tope').classList.remove('form-helper--error');
+  actualizarHelpers();
+}
+
+function marcarError(inputId, helperId, mensaje) {
+  $(inputId).classList.add('form-input--error');
+  $(helperId).textContent = mensaje;
+  $(helperId).classList.add('form-helper--error');
+}
+
+/* Validación post envío (ui-formulario.md § Validación post guardado) */
+function validar() {
+  limpiarErrores();
+  const errores = [];
+
+  const tope = parseDec($('input-tope').value);
+  if (tope === null || tope < 0 || tope > 100) {
+    marcarError('input-tope','helper-tope','Ingresa un porcentaje entre 0 y 100');
+    errores.push('tope de ajuste');
+  }
+  if (destinoSel() === 'compa') {
+    const v = parseDec($('input-compa').value);
+    if (v === null || v < 0.80 || v > 1.20) {
+      marcarError('input-compa','helper-compa','El compa-ratio debe estar entre 0,80 y 1,20');
+      errores.push('compa-ratio de destino');
+    }
+  }
+
+  if (errores.length) {
+    $('form-alert-texto').innerHTML = errores.length === 1
+      ? `Revisa el campo <strong>${errores[0]}</strong>.`
+      : `Revisa los campos <strong>${errores.join('</strong>, <strong>')}</strong>.`;
+    $('form-alert').hidden = false;
+    window.scrollTo({ top:0, behavior:'smooth' });   // el form scrollea al inicio
+    return false;
+  }
+  return true;
+}
+
+function calcular() {
+  const b = baseActual(), d = destinoSel();
+  const bruto = montoDestino(d);
+  const tope  = parseDec($('input-tope').value) / 100;
+  const techo = b.actual * (1 + tope);
+  const recortado = bruto > techo;
+  const objetivo  = recortado ? techo : bruto;
+  const f = new Date($('input-fecha').value + 'T00:00:00');
+  const meses = Math.max(0, 12 - f.getMonth());
+  return { b, d, bruto, objetivo, recortado, tope, meses, f };
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MODAL SUMMARY
+   ══════════════════════════════════════════════════════════════ */
+function pintarSummary() {
+  const { b, d, bruto, objetivo, recortado, tope, meses, f } = calcular();
+
+  const penAct = penetracion(b.actual, b), comAct = compaRatio(b.actual, b);
+  const brecha = b.pares / b.actual - 1;
+  const pct    = objetivo / b.actual - 1;
+  const penNew = penetracion(objetivo, b), comNew = compaRatio(objetivo, b);
+  const delta  = objetivo - b.actual;
+
+  let destinoTexto = DESTINO_LABEL[d];
+  if (d === 'punto') destinoTexto += ` · ${PUNTO_LABEL[$('input-punto').value]}`;
+  if (d === 'compa') destinoTexto += ` (${$('input-compa').value})`;
+
+  $('s-nombre').textContent  = FOCO.nombre;
+  $('s-cargo').textContent   = FOCO.cargo;
+  $('s-banda').textContent   = `${FOCO.bandaNombre} · $${CLP(b.min)} – $${CLP(b.max)} · objetivo $${CLP(b.objetivo)}`;
+  $('s-base').textContent    = b.label;
+  $('s-destino').textContent = destinoTexto;
+  $('s-fecha').textContent   = f.toLocaleDateString('es-CL');
+
+  $('s-actual').textContent  = '$' + CLP(b.actual);
+  $('s-pos').textContent     = signo(penAct) + PCT(Math.abs(penAct) * 100) + '%';
+  $('s-compa').textContent   = DEC(comAct);
+  $('s-brecha').textContent  = signo(brecha) + PCT(Math.abs(brecha) * 100) + '%';
+
+  $('s-monto').textContent     = '$' + CLP(objetivo);
+  $('s-ajuste').textContent    = signo(pct) + PCT(Math.abs(pct) * 100) + '%';
+  $('s-delta').textContent     = signo(pct) + '$' + CLP(Math.abs(delta));
+  $('s-pos-new').textContent   = signo(penNew) + PCT(Math.abs(penNew) * 100) + '%';
+  $('s-compa-new').textContent = DEC(comNew);
+  $('s-presupuesto').textContent = meses > 0
+    ? `$${CLP(delta * meses)} · ${meses} ${meses === 1 ? 'mes' : 'meses'} de ${f.getFullYear()}`
+    : '—';
+  $('s-anual').textContent = `$${CLP(delta * 12)}`;
+
+  const cMin = posEje(compaRatio(b.min, b)), cMax = posEje(compaRatio(b.max, b));
+  $('s-zone-below').style.cssText = `left:0;width:${cMin}%;`;
+  $('s-zone-in').style.cssText    = `left:${cMin}%;width:${cMax - cMin}%;`;
+  $('s-zone-above').style.cssText = `left:${cMax}%;right:0;`;
+  $('s-median').style.left        = posEje(1) + '%';
+  $('s-marker-actual').style.left = posEje(comAct) + '%';
+  $('s-marker-target').style.left = posEje(comNew) + '%';
+
+  let html = '';
+  if (recortado) {
+    html += `<div class="alert alert--warning" style="margin-bottom:12px;"><span class="material-symbols-outlined">warning_amber</span>
+      <div><strong>El tope de ajuste recortó el resultado</strong>
+      El destino pedía $${CLP(bruto)} (${signo(bruto / b.actual - 1)}${PCT(Math.abs(bruto / b.actual - 1) * 100)}%),
+      pero el tope de ${PCT(tope * 100)}% lo dejó en $${CLP(objetivo)}.</div></div>`;
+  }
+  const entra = objetivo >= b.min && b.actual < b.min;
+  html += `<div class="alert alert--info"><span class="material-symbols-outlined">info</span>
+    <div><strong>En qué queda</strong>
+    Su ${b.label.toLowerCase()} pasa de $${CLP(b.actual)} a $${CLP(objetivo)} y lo deja en el ${PCT(penNew * 100)}% de la banda.
+    ${entra ? 'Con esto entra dentro de la banda del cargo. ' : ''}Aplicando desde el ${f.toLocaleDateString('es-CL')},
+    suma $${CLP(delta * meses)} en lo que queda de ${f.getFullYear()} y $${CLP(delta * 12)} al año en régimen. Sin considerar cargas.</div></div>`;
+  $('s-alert-wrap').innerHTML = html;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   NAVEGACIÓN ENTRE VISTAS
+   ══════════════════════════════════════════════════════════════ */
+function irAFormulario() {
+  $('sum-overlay').hidden = true;
+  $('vista-index').hidden = true;
+  $('vista-form').hidden = false;
+  limpiarErrores();
+  actualizarCondicionales();
+  actualizarCabecera();
+  window.scrollTo(0, 0);
+}
+function irAlIndex() {
+  $('sum-overlay').hidden = true;
+  $('vista-form').hidden = true;
+  $('vista-index').hidden = false;
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  pintarTabla();
+
+  document.querySelectorAll('input[name="destino"]').forEach(r =>
+    r.addEventListener('change', actualizarCondicionales));
+  ['input-punto','input-compa','input-tope','input-fecha'].forEach(id => {
+    $(id).addEventListener('input', actualizarHelpers);
+    $(id).addEventListener('change', actualizarHelpers);
+  });
+
+  $('btn-volver').addEventListener('click', irAlIndex);
+  $('btn-cancelar').addEventListener('click', irAlIndex);
+
+  $('btn-simular').addEventListener('click', () => {
+    if (!validar()) return;
+    pintarSummary();
+    $('sum-overlay').hidden = false;
+  });
+
+  $('sum-close').addEventListener('click', () => { $('sum-overlay').hidden = true; });
+  $('sum-editar').addEventListener('click', () => { $('sum-overlay').hidden = true; });
+  $('sum-overlay').addEventListener('click', e => { if (e.target.id === 'sum-overlay') $('sum-overlay').hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('sum-overlay').hidden = true; });
+
+  $('sum-copiar').addEventListener('click', () => {
+    const { b, objetivo, meses, f } = calcular();
+    const pct = objetivo / b.actual - 1, delta = objetivo - b.actual;
+    const texto =
+      `${FOCO.nombre} — ${FOCO.cargo}\n` +
+      `Base de comparación: ${b.label}\n` +
+      `Destino: ${$('s-destino').textContent}\n` +
+      `Monto actual: $${CLP(b.actual)}\n` +
+      `Monto simulado: $${CLP(objetivo)}\n` +
+      `Ajuste: ${signo(pct)}${PCT(Math.abs(pct) * 100)}% (${signo(pct)}$${CLP(Math.abs(delta))})\n` +
+      `Nuevo compa-ratio: ${DEC(compaRatio(objetivo, b))}\n` +
+      `Aplicación: ${f.toLocaleDateString('es-CL')}\n` +
+      `Presupuesto ${meses} meses de ${f.getFullYear()}: $${CLP(delta * meses)}\n` +
+      `Costo anualizado: $${CLP(delta * 12)}`;
+    const mostrar = () => {
+      const n = $('notify'); n.hidden = false;
+      clearTimeout(window.__nt); window.__nt = setTimeout(() => { n.hidden = true; }, 4000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(mostrar, mostrar);
+    else mostrar();
+  });
+
+  $('notify-close').addEventListener('click', () => { $('notify').hidden = true; });
+
+  const wrap = document.querySelector('.table-responsive'), tabla = $('tabla-bandas');
+  const chequear = () => tabla.classList.toggle('has-scroll-x', wrap.scrollWidth > wrap.clientWidth);
+  chequear(); window.addEventListener('resize', chequear);
+
+  irAFormulario();   // el prototipo abre en la vista de formulario
+});
+</script>
+</body>
+</html>
